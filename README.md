@@ -19,13 +19,17 @@ Trabajo Final de la Licenciatura en Ciencia de Datos, Universidad Gran Rosario.
 | 2 · California corregida | BeeAudio, 963 grabaciones | AUROC 0,39 en California; en el valle, 7 falsas alarmas en 49 |
 | 3 · Modelo del valle | 130 audios del valle (51 colmenas, 4 sin reina) | AUROC 0,85; detecta 3 de 4 colmenas sin reina, 6 falsas alarmas en 49 |
 
+## Presentación
+
+[PowerPoint](informe/Presentaci%C3%B3n%20-%20Monitor%20de%20Abeja%20Reina.pptx) · [PDF](informe/Presentaci%C3%B3n%20-%20Monitor%20de%20Abeja%20Reina.pdf) · 13 diapositivas para 15 minutos, con notas del orador.
+
 ## Contenido
 
 | Carpeta | Qué hay |
 |---|---|
 | `streamlit_app.py` | Página web (Streamlit Cloud la ejecuta desde la raíz) |
 | `informe/` | Trabajo final en Word y PDF |
-| `notebooks/` | Notebooks de las etapas 1 y 2 y del zumbido de la abeja (`construir_*.py` los genera) |
+| `notebooks/` | Notebooks separados por versión: `version1_primer_notebook`, `version2_california_corregida` y `version3_modelo_del_valle` (ya ejecutado), más `complementos`. Ver `notebooks/README.md` |
 | `src/` | Código: características acústicas, modelos, entrenamiento de la Versión 3, figuras y experimentos |
 | `colab/` | Entrenamiento del modelo de referencia (California) en Google Colab |
 | `app/` | Aplicación Android (Capacitor): `app/www` es la app y `app/android` el proyecto |
