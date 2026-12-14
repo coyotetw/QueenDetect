@@ -206,12 +206,6 @@ elif seccion == "Versiones del modelo":
         if FIG_EVOLUCION.exists():
             st.image(str(FIG_EVOLUCION), alt="Puntajes de las tres versiones para las tomas del valle y los audios de California. "
                      "La Versión 3, con colmenas que no vio, ubica a las cuatro colmenas sin reina del valle en los lugares 1, 6, 9 y 22 de 51.")
-        s = res["simuladas"]
-        st.warning(
-            f"Si los diez audios de California se cargan como si fueran colmenas sin reina del valle, el clasificador "
-            f"'aprende' con AUROC {s['auroc_colmena_no_vista']:.2f}, pero lo que separa es **California de Chubut**, no la reina. "
-            "Por eso la web y la app marcan como *simulados* los archivos que dicen 'Simulada' y no los usan para el modelo real.",
-            title="Prueba con colmenas simuladas")
         pred = PROCESADOS / "evolucion_predicciones.csv"
         if pred.exists():
             with st.expander("Ver el puntaje de cada audio"):
