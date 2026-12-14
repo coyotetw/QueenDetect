@@ -9,9 +9,9 @@
    "media": 0.366,
    "alertas": 7
   },
-  "percentil_valle": {
-   "media": 0.52,
-   "alertas": 6
+  "p_version3": {
+   "media": 0.057,
+   "alertas": 4
   }
  },
  "Valle sin reina": {
@@ -24,9 +24,9 @@
    "media": 0.508,
    "alertas": 1
   },
-  "percentil_valle": {
-   "media": 0.766,
-   "alertas": 1
+  "p_version3": {
+   "media": 0.314,
+   "alertas": 3
   }
  },
  "California sin reina": {
@@ -39,9 +39,9 @@
    "media": 0.881,
    "alertas": 10
   },
-  "percentil_valle": {
-   "media": 1.0,
-   "alertas": 10
+  "p_version3": {
+   "media": 0.047,
+   "alertas": 0
   }
  },
  "puesto_colmena_sin_reina_del_valle": {
@@ -56,10 +56,10 @@
    "Chacra230/C19": 12,
    "Marzo/C10": 23
   },
-  "percentil_valle": {
-   "Chacra230/C09": 26,
-   "Chacra230/C19": 12,
-   "Marzo/C10": 1
+  "p_version3": {
+   "Chacra230/C09": 7,
+   "Chacra230/C19": 6,
+   "Marzo/C10": 2
   }
  },
  "simuladas": {

@@ -1,13 +1,12 @@
 """Lógica común de la comparación de modelos y de la página web (Streamlit).
 
-Reúne los cuatro enfoques de la investigación para aplicarlos a un mismo audio:
+Reúne las tres versiones del modelo para aplicarlas a un mismo audio:
 
-1. Trabajo 1 (notebook original): XGBoost con 63 características (models/xgb_v2.pkl).
-2. Trabajo 2 (Etapa 2 corregida): XGBoost con 49 características bee_features v1
-   (app/www/modelos/modelo_referencia.json, el mismo que usa el celular).
-3. Detector YAMNet de Kaggle: el modelo no está publicado; solo se usan sus métricas.
-4. Modelo del valle (VIRCh): perfil de colmenas con reina y, cuando haya al menos
-   3 colmenas sin reina, un clasificador validado dejando colmenas afuera.
+1. Versión 1 (primer notebook): XGBoost con 63 características (models/xgb_v2.pkl).
+2. Versión 2 (California corregida): XGBoost con 49 características bee_features v1
+   (app/www/modelos/modelo_referencia.json).
+3. Versión 3 (modelo del valle): XGBoost entrenado con 130 audios del valle
+   (app/www/modelos/modelo_virch.json, generado por src/entrenar_version3.py).
 
 También lee la colmena y el estado de la reina desde el nombre del archivo
 ("Colmena 10 Sin Reina.wav") y guarda tomas en data/virch/tomas con el mismo
@@ -252,7 +251,7 @@ def guardar_toma(x, nombre_original, apiario, colmena, reina, simulada=False, ca
 
 
 # ---------------------------------------------------------------- evaluación de un audio con todos los modelos
-def evaluar(ruta, perfil=None, referencia=None, con_original=True):
+def evaluar(ruta, perfil=None, referencia=None, con_original=True, version3=None):
     """Aplica todos los modelos disponibles a un archivo de audio."""
     x = bf.cargar_wav_16k(ruta)
     q, f = bf.calidad(x), bf.extraer(x)
@@ -264,34 +263,30 @@ def evaluar(ruta, perfil=None, referencia=None, con_original=True):
         out["ood_trabajo2"] = fuera_de_dominio(referencia, f)
     if perfil:
         out["percentil_valle"] = predecir(perfil, f)
+    if version3:
+        out["p_version3"] = predecir(version3, f)
     return out
 
 
 # ---------------------------------------------------------------- lo que reportó cada trabajo
 EVOLUCION = [
-    {"trabajo": "1. Notebook original (Etapas 1-2)", "datos": "BeeAudio, 4 colmenas de California",
+    {"trabajo": "Versión 1 · Primer notebook", "datos": "BeeAudio, 4 colmenas de California",
      "modelo": "XGBoost, 63-74 características; luego red neuronal",
      "particion": "Al azar por segmento y por grabación",
      "reportaba": "AUC 0,97; recall sin reina 41 % (XGBoost) y 87 % (red)",
      "errores": "Peso de clases invertido; umbral 0,3 sobre P(con reina); partición que mezcla días y colmenas; "
                 "energías absolutas; red comparada contra un XGBoost mal configurado",
      "colmena_no_vista": "No se medía"},
-    {"trabajo": "2. Etapa 2 corregida (este trabajo)", "datos": "BeeAudio: 963 grabaciones, 5.547 segmentos",
+    {"trabajo": "Versión 2 · California corregida", "datos": "BeeAudio: 963 grabaciones, 5.547 segmentos",
      "modelo": "Reg. logística, Random Forest, XGBoost y red, 49 características",
      "particion": "Al azar, por grabación, colmena no vista y episodio no visto; control sin audio",
      "reportaba": "AUROC 0,98 por grabación; 0,96 sin audio (solo sensores)",
      "errores": "Corregidos. Conclusión: con 4 colmenas y 2 episodios el modelo aprende colmena y fecha, no la reina",
      "colmena_no_vista": "AUROC 0,39 (episodio 0,46)"},
-    {"trabajo": "3. Detector YAMNet (Kaggle, Nangia 2025)", "datos": "Primeros 1.500 segmentos de BeeAudio",
-     "modelo": "YAMNet congelado (1.024 números) + red de una capa",
-     "particion": "Al azar por segmento 70/15/15",
-     "reportaba": "AUROC 0,97; exactitud 0,92; sensibilidad sin reina 0,90, precisión 0,76",
-     "errores": "Etiquetas invertidas; partición al azar; subconjunto no representativo; sin control sin audio",
-     "colmena_no_vista": "No se medía"},
-    {"trabajo": "4. Modelo del valle (VIRCh)", "datos": "Tomas propias: 47 colmenas con reina y 3 sin reina, 3 apiarios",
-     "modelo": "Perfil de colmenas con reina (detector de rareza) y clasificador validado dejando colmenas afuera",
-     "particion": "Dejando una colmena afuera",
-     "reportaba": "Clasificador: AUROC 0,79 con 3 colmenas sin reina (muy incierto). Cada apiario se reconoce por el sonido (AUROC 0,93 a 0,95)",
-     "errores": "Solo 3 colmenas sin reina; una toma de marzo cortada y duplicada; el apiario pesa más que la reina",
-     "colmena_no_vista": "AUROC 0,79 (3 sin reina; con tan pocos casos, el azar da 0,79 o más 1 de cada 20 veces)"},
+    {"trabajo": "Versión 3 · Modelo del valle", "datos": "130 audios de 1 minuto del valle: 52 grabaciones (49 con reina y 3 sin reina, 3 apiarios) + 78 variantes por aumentación",
+     "modelo": "XGBoost, 49 características; comparado con regresión logística, Random Forest y red neuronal",
+     "particion": "Dejando una colmena afuera (su grabación y sus variantes); se prueba solo con grabaciones reales",
+     "reportaba": "AUROC 0,93; detecta las 3 colmenas sin reina con 4 falsas alarmas en 49 (umbral elegido en la misma validación)",
+     "errores": "Solo 3 colmenas sin reina; el umbral es optimista; hay que confirmarlo con colmenas nuevas",
+     "colmena_no_vista": "AUROC 0,93 (el azar llega a ese valor 2 veces en mil)"},
 ]
