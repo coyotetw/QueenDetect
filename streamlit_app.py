@@ -194,8 +194,8 @@ elif seccion == "Versiones del modelo":
                       f"{res['Valle con reina']['p_version3']['alertas']}", border=True,
                       help=f"Sobre {res['Valle con reina']['n']} tomas de colmenas con reina del valle.")
         if FIG_EVOLUCION.exists():
-            st.image(str(FIG_EVOLUCION), alt="Puntajes de los tres modelos para las tomas del valle y los audios de California. "
-                     "Ningún modelo pone a las tres colmenas sin reina del valle por encima de las que tienen reina.")
+            st.image(str(FIG_EVOLUCION), alt="Puntajes de las tres versiones para las tomas del valle y los audios de California. "
+                     "La Versión 3, con colmenas que no vio, ubica a las cuatro colmenas sin reina del valle en los lugares 1, 6, 9 y 22 de 51.")
         s = res["simuladas"]
         st.warning(
             f"Si los diez audios de California se cargan como si fueran colmenas sin reina del valle, el clasificador "
@@ -273,7 +273,7 @@ elif seccion == "Analizar audios":
                                                                   help="Medidas fuera de lo que vio el modelo de California. Más de 20 %: no confiable."),
             })
             st.caption("Ninguno de estos puntajes es un diagnóstico. La Versión 3 se entrenó con colmenas del valle y es la más "
-                       "confiable aquí, pero se validó con solo 3 colmenas sin reina: ante una alerta, revisar la colmena.")
+                       "confiable aquí, pero se validó con solo 4 colmenas sin reina: ante una alerta, revisar la colmena.")
 
             elegido = st.selectbox("Ver espectrograma de", [a.name for a, _ in resultados], key="espectro")
             x = next(ev["x"] for a, ev in resultados if a.name == elegido)
