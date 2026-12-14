@@ -23,13 +23,17 @@ Trabajo Final de la Licenciatura en Ciencia de Datos, Universidad Gran Rosario.
 
 [PowerPoint](informe/Presentaci%C3%B3n%20-%20Monitor%20de%20Abeja%20Reina.pptx) · [PDF](informe/Presentaci%C3%B3n%20-%20Monitor%20de%20Abeja%20Reina.pdf) · 13 diapositivas para 15 minutos, con notas del orador.
 
+## Guía de los notebooks
+
+[Word](informe/Gu%C3%ADa%20de%20los%20notebooks%20-%20Monitor%20de%20Abeja%20Reina.docx) · [PDF](informe/Gu%C3%ADa%20de%20los%20notebooks%20-%20Monitor%20de%20Abeja%20Reina.pdf) · qué hace cada notebook paso a paso, por qué cambió de una versión a otra y cómo se fueron armando los informes.
+
 ## Contenido
 
 | Carpeta | Qué hay |
 |---|---|
 | `streamlit_app.py` | Página web (Streamlit Cloud la ejecuta desde la raíz) |
 | `informe/` | Trabajo final en Word y PDF |
-| `notebooks/` | Notebooks separados por versión: `version1_primer_notebook`, `version2_california_corregida` y `version3_modelo_del_valle` (ya ejecutado), más `complementos`. Ver `notebooks/README.md` |
+| `notebooks/` | Notebooks separados por versión: `version1_primer_notebook`, `version2_california_corregida` y `version3_modelo_del_valle` (ya ejecutado). Ver `notebooks/README.md` |
 | `src/` | Código: características acústicas, modelos, entrenamiento de la Versión 3, figuras y experimentos |
 | `colab/` | Entrenamiento del modelo de referencia (California) en Google Colab |
 | `app/` | Aplicación Android (Capacitor): `app/www` es la app y `app/android` el proyecto |
