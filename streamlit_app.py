@@ -183,8 +183,12 @@ elif seccion == "Versiones del modelo":
         res = json.loads(res_path.read_text(encoding="utf-8"))
         p = res["puesto_colmena_sin_reina_del_valle"]
         lugares = lambda c: ", ".join(str(v) for v in sorted(p[c].values()))
-        ayuda = (f"Lugar de cada colmena sin reina al ordenar las {p['de']} colmenas del valle de más a menos 'sin reina'. "
-                 f"1 = la primera. Si el modelo funcionara, las {len(p['p_trabajo1'])} estarían en los primeros lugares.")
+        ayuda = (f"Se ordenan las {p['de']} colmenas del valle de mayor a menor puntaje de 'sin reina'. Estos números son los "
+                 f"lugares donde quedaron las {len(p['p_trabajo1'])} colmenas que de verdad no tienen reina. Un buen modelo las pone "
+                 f"arriba de todo (1, 2, 3, 4); uno que no sirve las deja repartidas al azar.")
+        st.markdown(f"Hay **{len(p['p_trabajo1'])} colmenas sin reina** en el valle: las colmenas 3, 9 y 19 de la chacra 230 y la "
+                    f"colmena 10 del primer apiario. Se ordenan las {p['de']} colmenas de mayor a menor puntaje de 'sin reina' y se "
+                    "mira en qué lugar quedó cada una. **Un buen modelo las pone en los primeros lugares** (lo ideal es 1, 2, 3 y 4).")
         with st.container(horizontal=True):
             st.metric("Versión 1: lugares de las colmenas sin reina", f"{lugares('p_trabajo1')} de {p['de']}", border=True, help=ayuda)
             st.metric("Versión 2: lugares de las colmenas sin reina", f"{lugares('p_trabajo2')} de {p['de']}", border=True, help=ayuda)
@@ -193,6 +197,12 @@ elif seccion == "Versiones del modelo":
                       f"{res['Valle con reina']['p_trabajo1']['alertas']} / {res['Valle con reina']['p_trabajo2']['alertas']} / "
                       f"{res['Valle con reina']['p_version3']['alertas']}", border=True,
                       help=f"Sobre {res['Valle con reina']['n']} tomas de colmenas con reina del valle.")
+        nombres = {"Chacra230/C03": "Chacra 230 · colmena 3", "Chacra230/C09": "Chacra 230 · colmena 9",
+                   "Chacra230/C19": "Chacra 230 · colmena 19", "Marzo/C10": "Primer apiario · colmena 10"}
+        st.dataframe(pd.DataFrame([{"Colmena sin reina": nombres.get(c, c),
+                                    "Lugar con la Versión 1": p["p_trabajo1"][c], "Lugar con la Versión 2": p["p_trabajo2"][c],
+                                    "Lugar con la Versión 3": p["p_version3"][c]} for c in sorted(p["p_version3"], key=p["p_version3"].get)]),
+                     hide_index=True)
         if FIG_EVOLUCION.exists():
             st.image(str(FIG_EVOLUCION), alt="Puntajes de las tres versiones para las tomas del valle y los audios de California. "
                      "La Versión 3, con colmenas que no vio, ubica a las cuatro colmenas sin reina del valle en los lugares 1, 6, 9 y 22 de 51.")
@@ -205,9 +215,13 @@ elif seccion == "Versiones del modelo":
         pred = PROCESADOS / "evolucion_predicciones.csv"
         if pred.exists():
             with st.expander("Ver el puntaje de cada audio"):
-                st.dataframe(pd.read_csv(pred), hide_index=True, column_config={
-                    c: st.column_config.ProgressColumn(c, min_value=0, max_value=1, format="%.2f")
-                    for c in ("p_trabajo1", "p_trabajo2", "p_version3")})
+                st.dataframe(pd.read_csv(pred, encoding="utf-8-sig"), hide_index=True, column_config={
+                    "grupo": "Grupo", "audio": "Archivo", "colmena": "Colmena",
+                    "p_trabajo1": st.column_config.ProgressColumn("Versión 1: puntaje sin reina", min_value=0, max_value=1, format="%.2f"),
+                    "p_trabajo2": st.column_config.ProgressColumn("Versión 2: puntaje sin reina", min_value=0, max_value=1, format="%.2f"),
+                    "ood_trabajo2": st.column_config.NumberColumn("% distinto de California", format="%.0f %%",
+                                                                   help="Qué parte del audio queda fuera de lo que la Versión 2 vio al entrenar."),
+                    "p_version3": st.column_config.ProgressColumn("Versión 3: puntaje sin reina", min_value=0, max_value=1, format="%.2f")})
     else:
         st.info("Todavía no se corrió la comparación: `python src/comparar_evolucion.py`.")
 
