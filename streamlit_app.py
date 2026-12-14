@@ -80,6 +80,21 @@ def espectrograma(x):
     return fig
 
 
+@st.cache_data(max_entries=20)
+def espectro_archivo(ruta):
+    x = bf.cargar_wav_16k(ruta)
+    return bf_espectro(x), min(len(x) / bf.SR, 30)
+
+
+def espectrograma_ejemplo(ruta):
+    S, dur = espectro_archivo(ruta)
+    fig, ax = plt.subplots(figsize=(5, 2.2))
+    ax.imshow(S, origin="lower", aspect="auto", cmap="magma", vmin=np.percentile(S, 5), vmax=np.percentile(S, 99.5), extent=[0, dur, 0, 2000])
+    ax.set_xlabel("segundos", fontsize=8); ax.set_ylabel("Hz", fontsize=8); ax.tick_params(labelsize=7)
+    fig.tight_layout()
+    return fig
+
+
 def bf_espectro(x, n_fft=1024, hop=512):
     x = np.asarray(x, float)[: bf.SR * 30]
     n = 1 + (len(x) - n_fft) // hop
@@ -296,64 +311,45 @@ elif seccion == "Analizar audios":
 # ================================================================ 3. dataset y modelo del valle
 else:
     st.header("Dataset y modelo del valle")
-    tomas = pd.DataFrame([{
-        "apiario": r["apiario"], "colmena": r["colmena"],
-        "reina": "sin" if r["estado"] in nu.SIN_REINA else "con" if r["estado"] == "con_reina" else r["estado"],
-        "simulada": bool(r.get("simulada")), "calidad_ok": bool(r.get("qc_ok")),
-        "origen": "web" if str(r.get("origen", "")).startswith("carga_web") else "importada/app",
-    } for r in regs])
-    reales = tomas[~tomas.simulada & tomas.calidad_ok]
-    col = reales.drop_duplicates(["apiario", "colmena"])
+    ds = pd.read_csv(nu.RAIZ / "data" / "dataset_valle.csv")
     with st.container(horizontal=True):
-        st.metric("Tomas", len(tomas), border=True)
-        st.metric("Colmenas con reina", int((col.reina == "con").sum()), border=True, help="Meta: 20")
-        st.metric("Colmenas sin reina", int((col.reina == "sin").sum()), border=True, help="Meta: 20")
-        st.metric("Tomas simuladas (no entran)", int(tomas.simulada.sum()), border=True)
-    st.progress(min(1.0, (col.reina == "sin").sum() / 20), text=f"Colmenas sin reina: {int((col.reina == 'sin').sum())} de 20")
+        st.metric("Audios de 1 minuto", len(ds), border=True)
+        st.metric("Con reina", int((ds.reina == "Con reina").sum()), border=True)
+        st.metric("Sin reina", int((ds.reina == "Sin reina").sum()), border=True)
+        st.metric("Apiarios", ds.apiario.nunique(), border=True)
+    n_sin = ds.loc[ds.reina == "Sin reina", ["apiario", "colmena"]].drop_duplicates().shape[0]
+    st.progress(min(1.0, n_sin / 20), text=f"Colmenas sin reina distintas: {n_sin} de 20 (meta para confirmar el modelo)")
 
-    incluir = st.toggle("Incluir tomas simuladas (solo para demostrar el problema)", key="incluir_sim")
-    perfil, tabla_p = nu.armar_perfil(regs, incluir_simuladas=incluir)
-    clf = nu.clasificador_valle(regs, incluir_simuladas=incluir)
+    st.subheader("Comparar espectrogramas")
+    st.markdown("Tres colmenas con reina y tres sin reina del valle, de los mismos apiarios. Escuchalas y mirá dónde está la energía: "
+                "la franja clara de 200 a 500 Hz es el zumbido del aleteo.")
+    carpeta = nu.RAIZ / "data" / "ejemplos"
+    col_con, col_sin = st.columns(2)
+    for col, clase, titulo in ((col_con, "con_reina", "Con reina"), (col_sin, "sin_reina", "Sin reina")):
+        with col:
+            st.markdown(f"**{titulo}**")
+            for f in sorted(carpeta.glob(f"{clase}_*.wav")):
+                apiario, colmena = f.stem.split("_")[-1].split("-")
+                with st.container(border=True):
+                    st.caption(f"{ {'Marzo': 'Primer apiario', 'ManClyd': 'Man Clyd', 'Chacra230': 'Chacra 230'}.get(apiario, apiario)} · colmena {colmena}")
+                    st.audio(str(f))
+                    st.pyplot(espectrograma_ejemplo(str(f)), clear_figure=True)
 
-    st.subheader("Clasificador con y sin reina")
-    if clf["auroc"] is None:
-        st.info(f"Hacen falta al menos 3 colmenas sin reina para entrenarlo y validarlo dejando colmenas afuera. "
-                f"Hay {clf['n']['sin']}.", title="Todavía no se puede entrenar")
-    else:
-        st.metric("AUROC con colmena no vista", f"{clf['auroc']:.2f}", border=True,
-                  help=f"{clf['n']['con']} colmenas con reina y {clf['n']['sin']} sin reina; cada colmena se predice sin haberla visto.")
-        if incluir:
-            st.warning("Este número incluye audios simulados de otro lugar: mide la diferencia de origen, no la reina.",
-                       title="Resultado engañoso")
-
-    st.subheader("Perfil de colmenas con reina")
-    if perfil is None:
-        st.info("Hacen falta al menos 10 colmenas con reina.")
-    else:
-        tp = pd.DataFrame(tabla_p).sort_values("distancia", ascending=False)
-        st.dataframe(tp, hide_index=True, column_config={
-            "percentil": st.column_config.ProgressColumn("Qué tan distinta suena", min_value=0, max_value=1, format="%.2f"),
-            "distancia": st.column_config.NumberColumn("Distancia al perfil", format="%.2f")})
+    st.subheader("Versión 3: modelo del valle")
+    v3 = modelo_version3()
+    if v3:
+        c = v3["metricas"]["colmena_no_vista"]
         with st.container(horizontal=True):
-            st.download_button("Descargar modelo para el celular", json.dumps(perfil, ensure_ascii=False),
-                               file_name="modelo_virch.json", mime="application/json", icon=":material/download:",
-                               disabled=incluir, key="bajar_perfil")
-            if st.button("Usarlo en la app (app/www/modelos)", icon=":material/save:", disabled=incluir, key="guardar_perfil"):
-                (nu.MODELOS / "modelo_virch.json").write_text(json.dumps(perfil, ensure_ascii=False), encoding="utf-8")
-                st.success("Guardado. Entra en la próxima versión de la app; en el celular se instala desde Modelos.")
+            st.metric("AUROC con colmena no vista", f"{c['auroc']:.2f}".replace(".", ","), border=True, help="0,5 = azar; 1 = separación perfecta.")
+            st.metric("Colmenas sin reina detectadas", f"{c['sin_reina_detectadas']} de {c['n_sin_reina']}", border=True)
+            st.metric("Falsas alarmas", f"{c['falsas_alarmas']} de {c['n_con_reina']}", border=True, help="Colmenas con reina que el modelo marcó en alerta.")
+        st.caption(f"XGBoost con 49 características. Se entrenó con {v3['entrenado_con']}. Cada colmena se evaluó con un modelo que no la vio.")
+        st.download_button("Descargar el modelo para el celular", json.dumps(v3, ensure_ascii=False), file_name="modelo_virch.json",
+                           mime="application/json", icon=":material/download:", key="bajar_v3")
 
-    st.subheader("Tomas")
-    st.dataframe(tomas, hide_index=True)
-    st.download_button("Descargar planilla (CSV)", tomas.to_csv(index=False).encode("utf-8-sig"),
-                       file_name="tomas_virch.csv", mime="text/csv", icon=":material/table:", key="bajar_csv")
-    web = [r for r in regs if str(r.get("origen", "")).startswith("carga_web")]
-    if web:
-        with st.expander(f"Quitar las {len(web)} tomas cargadas desde la web"):
-            if st.button("Quitar tomas cargadas desde la web", icon=":material/delete:", key="quitar_web"):
-                for r in web:
-                    for ext in ("json", "wav"):
-                        (nu.TOMAS / f"{r['id']}.{ext}").unlink(missing_ok=True)
-                tomas_del_valle.clear()
-                st.rerun()
+    st.subheader("Audios del dataset")
+    st.dataframe(ds, hide_index=True)
+    st.download_button("Descargar planilla (CSV)", ds.to_csv(index=False).encode("utf-8-sig"),
+                       file_name="dataset_valle.csv", mime="text/csv", icon=":material/table:", key="bajar_csv")
 
 st.html(dw.PIE)

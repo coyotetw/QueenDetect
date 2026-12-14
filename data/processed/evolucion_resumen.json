@@ -10,22 +10,22 @@
    "alertas": 7
   },
   "p_version3": {
-   "media": 0.057,
-   "alertas": 4
+   "media": 0.068,
+   "alertas": 6
   }
  },
  "Valle sin reina": {
-  "n": 3,
+  "n": 4,
   "p_trabajo1": {
-   "media": 0.576,
+   "media": 0.544,
    "alertas": 2
   },
   "p_trabajo2": {
-   "media": 0.508,
+   "media": 0.495,
    "alertas": 1
   },
   "p_version3": {
-   "media": 0.314,
+   "media": 0.291,
    "alertas": 3
   }
  },
@@ -40,34 +40,37 @@
    "alertas": 10
   },
   "p_version3": {
-   "media": 0.047,
-   "alertas": 0
+   "media": 0.029,
+   "alertas": 1
   }
  },
  "puesto_colmena_sin_reina_del_valle": {
-  "de": 50,
+  "de": 51,
   "p_trabajo1": {
+   "Chacra230/C03": 28,
    "Chacra230/C09": 8,
    "Chacra230/C19": 16,
-   "Marzo/C10": 50
+   "Marzo/C10": 51
   },
   "p_trabajo2": {
+   "Chacra230/C03": 16,
    "Chacra230/C09": 2,
    "Chacra230/C19": 12,
-   "Marzo/C10": 23
+   "Marzo/C10": 24
   },
   "p_version3": {
-   "Chacra230/C09": 7,
-   "Chacra230/C19": 6,
-   "Marzo/C10": 2
+   "Chacra230/C03": 22,
+   "Chacra230/C09": 9,
+   "Chacra230/C19": 1,
+   "Marzo/C10": 6
   }
  },
  "simuladas": {
   "n_colmenas": {
    "con": 47,
-   "sin": 13
+   "sin": 14
   },
-  "auroc_colmena_no_vista": 0.954,
+  "auroc_colmena_no_vista": 0.945,
   "percentil_valle_media": 1.0,
   "nota": "El clasificador separa California del VIRCh, no colmenas con y sin reina."
  }

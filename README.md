@@ -1,0 +1,49 @@
+# Monitor de Abeja Reina
+
+Detección acústica de colmenas sin reina en el Valle Inferior del Río Chubut (VIRCh).
+Trabajo Final de la Licenciatura en Ciencia de Datos, Universidad Gran Rosario.
+
+![Códigos QR: app, página web y repositorio](docs/figuras/qr_monitor_abeja_reina.png)
+
+| | Enlace |
+|---|---|
+| Aplicación Android (última versión) | [descargas/monitor-abeja-reina.apk](https://github.com/coyotetw/QueenDetect/raw/main/descargas/monitor-abeja-reina.apk) |
+| Página web | <https://monitor-abeja-reina.streamlit.app/> |
+| Trabajo final | [Word](informe/Trabajo%20Final%20-%20Monitor%20de%20Abeja%20Reina.docx) · [PDF](informe/Trabajo%20Final%20-%20Monitor%20de%20Abeja%20Reina.pdf) |
+
+## Las tres versiones del modelo
+
+| Versión | Datos | Resultado con colmenas que el modelo no vio |
+|---|---|---|
+| 1 · Primer notebook | BeeAudio, 4 colmenas de California | No se medía; en el valle da alerta en 21 de 49 colmenas con reina |
+| 2 · California corregida | BeeAudio, 963 grabaciones | AUROC 0,39 en California; en el valle, 7 falsas alarmas en 49 |
+| 3 · Modelo del valle | 130 audios del valle (51 colmenas, 4 sin reina) | AUROC 0,85; detecta 3 de 4 colmenas sin reina, 6 falsas alarmas en 49 |
+
+## Contenido
+
+| Carpeta | Qué hay |
+|---|---|
+| `streamlit_app.py` | Página web (Streamlit Cloud la ejecuta desde la raíz) |
+| `informe/` | Trabajo final en Word y PDF |
+| `notebooks/` | Notebooks de las etapas 1 y 2 y del zumbido de la abeja (`construir_*.py` los genera) |
+| `src/` | Código: características acústicas, modelos, entrenamiento de la Versión 3, figuras y experimentos |
+| `colab/` | Entrenamiento del modelo de referencia (California) en Google Colab |
+| `app/` | Aplicación Android (Capacitor): `app/www` es la app y `app/android` el proyecto |
+| `descargas/` | APK de la última versión de la app |
+| `data/` | Etiquetas del valle, planilla del dataset de 130 audios, características de cada toma y resultados |
+| `docs/` | Notas de método, figuras y audios ilustrativos |
+| `models/` | Modelo de la Versión 1 |
+
+Los audios originales no están en el repositorio por su tamaño. La planilla
+`data/sintetico/v2_2026-12-13/metadatos.csv` tiene las 49 características de cada uno de los 130 audios.
+
+## Cómo reproducir
+
+```
+pip install -r requirements_completo.txt
+python src/sintetizar.py            # arma el set de 130 audios a partir de las grabaciones
+python src/entrenar_version3.py     # entrena y valida la Versión 3, exporta app/www/modelos/modelo_virch.json
+python src/experimento_sintetico.py # compara regresión logística, Random Forest, XGBoost y red neuronal
+python src/comparar_evolucion.py    # aplica las tres versiones a los mismos audios
+streamlit run streamlit_app.py
+```
