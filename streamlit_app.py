@@ -1,7 +1,7 @@
 """Colmena Reina en la web: mismas funciones que la app del celular, más la comparación de la investigación.
 
 Uso (desde la carpeta del proyecto):
-    .venv\\Scripts\\streamlit run web\\streamlit_app.py
+    streamlit run streamlit_app.py
 """
 import hashlib
 import json
@@ -18,7 +18,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 import bee_features as bf  # noqa: E402
 import nucleo as nu  # noqa: E402
 
