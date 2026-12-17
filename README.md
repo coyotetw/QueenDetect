@@ -11,6 +11,7 @@ Trabajo Final de la Licenciatura en Ciencia de Datos, Universidad Gran Rosario.
 | Página web | <https://monitor-abeja-reina.streamlit.app/> |
 | Trabajo final (versión breve) | [Word](informe/Trabajo%20Final%20-%20Monitor%20de%20Abeja%20Reina%20%28versi%C3%B3n%20breve%29.docx) · [PDF](informe/Trabajo%20Final%20-%20Monitor%20de%20Abeja%20Reina%20%28versi%C3%B3n%20breve%29.pdf) |
 | Recorrido del trabajo | [Word](informe/Recorrido%20del%20trabajo%20-%20Monitor%20de%20Abeja%20Reina.docx) · [PDF](informe/Recorrido%20del%20trabajo%20-%20Monitor%20de%20Abeja%20Reina.pdf) |
+| **Informe final** | [Word](informe/Informe%20final%20-%20Monitor%20de%20Abeja%20Reina.docx) · [PDF](informe/Informe%20final%20-%20Monitor%20de%20Abeja%20Reina.pdf) |
 
 ## Las cuatro versiones del modelo
 
@@ -37,7 +38,7 @@ Trabajo Final de la Licenciatura en Ciencia de Datos, Universidad Gran Rosario.
 | Carpeta | Qué hay |
 |---|---|
 | `streamlit_app.py` | Página web (Streamlit Cloud la ejecuta desde la raíz) |
-| `informe/` | El trabajo final (versión breve), el recorrido del trabajo, las dos presentaciones (la primera y la de la defensa) y la guía de los notebooks |
+| `informe/` | El trabajo final (versión breve), el informe final, el recorrido del trabajo, las dos presentaciones (la primera y la de la defensa) y la guía de los notebooks |
 | `notebooks/` | Notebooks separados por versión: `version1_primer_notebook`, `version2_california_corregida` y `version3_modelo_del_valle` (ya ejecutado). Ver `notebooks/README.md` |
 | `src/` | Código: características acústicas, modelos, entrenamiento de la Versión 3, figuras y experimentos |
 | `colab/` | Entrenamiento del modelo de referencia (California) en Google Colab |
