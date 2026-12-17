@@ -9,19 +9,24 @@ Trabajo Final de la Licenciatura en Ciencia de Datos, Universidad Gran Rosario.
 |---|---|
 | Aplicación Android (última versión) | [descargas/monitor-abeja-reina.apk](https://github.com/coyotetw/QueenDetect/raw/main/descargas/monitor-abeja-reina.apk) |
 | Página web | <https://monitor-abeja-reina.streamlit.app/> |
-| Trabajo final | [Word](informe/Trabajo%20Final%20-%20Monitor%20de%20Abeja%20Reina.docx) · [PDF](informe/Trabajo%20Final%20-%20Monitor%20de%20Abeja%20Reina.pdf) |
+| Trabajo final (versión breve) | [Word](informe/Trabajo%20Final%20-%20Monitor%20de%20Abeja%20Reina%20%28versi%C3%B3n%20breve%29.docx) · [PDF](informe/Trabajo%20Final%20-%20Monitor%20de%20Abeja%20Reina%20%28versi%C3%B3n%20breve%29.pdf) |
+| Recorrido del trabajo | [Word](informe/Recorrido%20del%20trabajo%20-%20Monitor%20de%20Abeja%20Reina.docx) · [PDF](informe/Recorrido%20del%20trabajo%20-%20Monitor%20de%20Abeja%20Reina.pdf) |
 
-## Las tres versiones del modelo
+## Las cuatro versiones del modelo
 
 | Versión | Datos | Resultado con colmenas que el modelo no vio |
 |---|---|---|
 | 1 · Primer notebook | BeeAudio, 4 colmenas de California | No se medía; en el valle da alerta en 21 de 49 colmenas con reina |
 | 2 · California corregida | BeeAudio, 963 grabaciones | AUROC 0,39 en California; en el valle, 7 falsas alarmas en 49 |
-| 3 · Modelo del valle | 130 audios del valle (51 colmenas, 4 sin reina) | AUROC 0,85; detecta 3 de 4 colmenas sin reina, 6 falsas alarmas en 49 |
+| 3 · Modelo del valle | 130 audios del valle (51 colmenas, 4 sin reina), todavía con segundos de voz | AUROC 0,85; detecta 3 de 4 colmenas sin reina, 6 falsas alarmas en 49 |
+| 4 · Valle sin voz (la que usan la app y la web) | 130 audios del valle sin voz en ningún tramo (16/12) | AUROC 0,82; detecta 4 de 4 colmenas sin reina, 19 falsas alarmas en 49 |
 
 ## Presentación
 
-[PowerPoint](informe/Presentaci%C3%B3n%20-%20Monitor%20de%20Abeja%20Reina.pptx) · [PDF](informe/Presentaci%C3%B3n%20-%20Monitor%20de%20Abeja%20Reina.pdf) · 13 diapositivas para 15 minutos, con notas del orador.
+| Presentación | PowerPoint | PDF |
+|---|---|---|
+| Primera presentación (14/12): 13 diapositivas, con notas del orador | [pptx](informe/Presentaci%C3%B3n%20-%20Monitor%20de%20Abeja%20Reina.pptx) | [pdf](informe/Presentaci%C3%B3n%20-%20Monitor%20de%20Abeja%20Reina.pdf) |
+| Presentación para la defensa (17/12): de menos a más, 27 diapositivas y un anexo, con notas del orador | [pptx](informe/Presentaci%C3%B3n%20-%20Monitor%20de%20Abeja%20Reina%20%28defensa%29.pptx) | [pdf](informe/Presentaci%C3%B3n%20-%20Monitor%20de%20Abeja%20Reina%20%28defensa%29.pdf) |
 
 ## Guía de los notebooks
 
@@ -32,7 +37,7 @@ Trabajo Final de la Licenciatura en Ciencia de Datos, Universidad Gran Rosario.
 | Carpeta | Qué hay |
 |---|---|
 | `streamlit_app.py` | Página web (Streamlit Cloud la ejecuta desde la raíz) |
-| `informe/` | Trabajo final en Word y PDF |
+| `informe/` | El trabajo final (versión breve), el recorrido del trabajo, las dos presentaciones (la primera y la de la defensa) y la guía de los notebooks |
 | `notebooks/` | Notebooks separados por versión: `version1_primer_notebook`, `version2_california_corregida` y `version3_modelo_del_valle` (ya ejecutado). Ver `notebooks/README.md` |
 | `src/` | Código: características acústicas, modelos, entrenamiento de la Versión 3, figuras y experimentos |
 | `colab/` | Entrenamiento del modelo de referencia (California) en Google Colab |
